@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فلورا ديزاين | معرض الأعمال</title>
+<meta name="claude:search" content="موقع معرض أعمال لمصممة اسمها فلورا ديزاين. يعرض تصاميم الأوسمة والألقاب والتنسيقات في أقسام منفصلة مع ترويسة وتذييل وتواصل. تصميم أنثوي بألوان الورد، يشبه صفحات البورتفوليو.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff8fa;--card:#ffffff;--text:#3a2230;--muted:#7d6573;--accent:#d6336c;--accent2:#9c36b5;--line:#f3d9e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1b1117;--card:#271a21;--text:#fbeaf1;--muted:#c4a6b5;--accent:#ff6fa5;--accent2:#d28bf0;--line:#3d2a35}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1b1117;--card:#271a21;--text:#fbeaf1;--muted:#c4a6b5;--accent:#ff6fa5;--accent2:#d28bf0;--line:#3d2a35}
+html{scroll-behavior:smooth;scroll-padding-top:calc(70px + env(safe-area-inset-top,0px))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.7}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:12px 5%;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.4rem;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{color:var(--text);text-decoration:none;padding:6px 14px;border-radius:99px;font-weight:600;font-size:.95rem}
+nav a:hover{background:var(--line)}
+.hero{text-align:center;padding:80px 5% 60px;background:radial-gradient(circle at 50% 0,var(--line),transparent 70%)}
+.hero h1{font-size:clamp(2.2rem,7vw,4rem);margin:0 0 8px;font-weight:800}
+.hero p{max-width:560px;margin:0 auto 24px;color:var(--muted);font-size:1.1rem}
+.btn{display:inline-block;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#fff;padding:12px 28px;border-radius:99px;text-decoration:none;font-weight:700}
+section{padding:56px 5%;max-width:1150px;margin:auto}
+h2{font-size:1.8rem;margin:0 0 6px;font-weight:800}
+.sub{color:var(--muted);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;transition:transform .2s,box-shadow .2s;padding:0;text-align:inherit;font:inherit;color:inherit}
+.card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(214,51,108,.18)}
+.thumb{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:3.2rem}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.card .t{padding:12px 16px}
+.card b{display:block}
+.card small{color:var(--muted)}
+.about{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;max-width:760px}
+footer{background:var(--card);border-top:1px solid var(--line);text-align:center;padding:32px 5%;color:var(--muted)}
+footer a{color:var(--accent);text-decoration:none;font-weight:600;margin:0 8px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+#modal.on{display:flex}
+#modal .box{background:var(--card);border-radius:20px;max-width:520px;width:100%;overflow:hidden}
+#modal .thumb{aspect-ratio:16/10;font-size:5rem}
+#modal .info{padding:18px 22px}
+#modal button{margin:0 22px 18px;background:var(--line);color:var(--text);border:0;padding:8px 20px;border-radius:99px;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="#top">🌸 فلورا ديزاين</a>
+  <nav>
+    <a href="#medals">الأوسمة</a><a href="#titles">الألقاب</a><a href="#layouts">التنسيقات</a><a href="#about">عنّي</a><a href="#contact">تواصل</a>
+  </nav>
+</header>
+
+<div class="hero" id="top">
+  <h1>فلورا ديزاين</h1>
+  <p>معرض أعمالي في تصميم الأوسمة والألقاب والتنسيقات، بلمسة أنثوية أنيقة.</p>
+  <a class="btn" href="#medals">تصفّح الأعمال</a>
+</div>
+
+<section id="medals"><h2>🏅 الأوسمة</h2><p class="sub">تصاميم أوسمة بأشكال وألوان متعددة</p><div class="grid" id="g-medals"></div></section>
+<section id="titles"><h2>👑 الألقاب</h2><p class="sub">ألقاب مميزة بخطوط وزخارف خاصة</p><div class="grid" id="g-titles"></div></section>
+<section id="layouts"><h2>🎨 التنسيقات</h2><p class="sub">تنسيقات جاهزة للمواقع والمجتمعات</p><div class="grid" id="g-layouts"></div></section>
+
+<section id="about"><div class="about" style="padding:36px 24px">
+  <h2>عنّي</h2>
+  <p>أنا فلورا، مصممة أحب التفاصيل والألوان. أصمم الأوسمة والألقاب والتنسيقات وأنفذها حسب ذوقك واحتياج موقعك.</p>
+</div></section>
+
+<footer id="contact">
+  <p><b>للطلب والتواصل</b></p>
+  <p><a href="#top">انستغرام</a><a href="#top">ديسكورد</a><a href="#top">واتساب</a></p>
+  <small>© 2026 فلورا ديزاين. جميع الحقوق محفوظة.</small>
+</footer>
+
+<div id="modal"><div class="box"><div class="thumb" id="m-thumb"></div><div class="info"><h3 id="m-title" style="margin:0"></h3><p id="m-desc" style="color:var(--muted);margin:4px 0 0"></p></div><button id="m-close">إغلاق</button></div></div>
+
+<script src="works.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const thumb=w=>w.image?`<img src="${w.image}" alt="${w.t}">`:w.e;
+Object.keys(works).forEach(k=>{
+  $("#g-"+k).innerHTML=works[k].map((w,i)=>`<button class="card" data-k="${k}" data-i="${i}"><div class="thumb" style="background:linear-gradient(135deg,${w.c[0]},${w.c[1]})">${thumb(w)}</div><div class="t"><b>${w.t}</b><small>${w.d}</small></div></button>`).join("");
+});
+document.addEventListener("click",e=>{
+  const c=e.target.closest(".card");
+  if(c){const w=works[c.dataset.k][c.dataset.i];
+    $("#m-thumb").style.background=`linear-gradient(135deg,${w.c[0]},${w.c[1]})`;
+    $("#m-thumb").innerHTML=thumb(w);$("#m-title").textContent=w.t;$("#m-desc").textContent=w.d;$("#modal").classList.add("on");return;}
+  if(e.target.id==="modal"||e.target.id==="m-close")$("#modal").classList.remove("on");
+});
+</script>
+</body>
+</html>

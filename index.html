@@ -197,7 +197,12 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 const CONFIG={
   names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",moods:"المزاجات"},
   icons:{medals:"🏅",titles:"👑",layouts:"🎨",moods:"😊"},   // أيقونة المجلد لو مفيش صورة
-  covers:{},
+  covers:{
+  medals: "images/cover-medals.png",
+  titles: "images/cover-titles.png",
+  layouts: "images/cover-layouts.png",
+  moods: "images/cover-moods.png"
+},
   auto:true,    // true = تظهر أي صورة ترفعيها في images/<اسم القسم> تلقائياً
   repo:"",      // اتركيه فاضي (بيتعرف تلقائياً من رابط الموقع) أو اكتبي "اسم-حسابك/اسم-الريبو"
   reverse:false, // true = الأحدث أسماءً (الأكبر ترتيباً) يظهر أولاً   // اختياري: غلاف مخصص للمجلد، مثال: {medals:"images/cover-medals.png"}

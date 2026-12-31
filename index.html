@@ -132,12 +132,12 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 <body>
 <header>
   <a class="logo grad" href="#top">🌸 فلورا ديزاين</a>
-  <nav><a href="#works">الأعمال</a><a href="#mags">المنشورات</a><a href="#about">عنّي</a><a href="#order">كيف تطلب</a><a href="#contact">تواصل</a></nav>
+  <nav><a href="#works">الأعمال</a><a href="#mags">المنشورات</a><a href="#about">عنّي</a><a href="#order">كيف تطلبين</a><a href="#contact">تواصل</a></nav>
 </header>
 
 <div class="hero" id="top">
   <div class="blob b1"></div><div class="blob b2"></div>
-  <span class="tag">✨ مصممة بلـمسة إحترافيه</span>
+  <span class="tag">✨ مصممة بــلمسه إحترافيه</span>
   <h1 class="grad">فلورا ديزاين</h1>
   <p>تصاميم أنيقة بلمسة أنثوية تعطي مجتمعك وموقعك هوية مميزة لا تُنسى.</p>
   <a class="btn" href="#works">تصفّح الأعمال</a><a class="btn o" href="#contact">اطلب تصميمك</a>
@@ -173,7 +173,7 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 
 <section id="contact">
   <div class="cta rv">
-    <h2>جاهز نبدأ؟</h2>
+    <h2>جاهزة نبدأ؟</h2>
     <p>راسلني الآن وخلّي تصميمك يشوف النور 🌸</p>
     <a class="btn" id="cta-link" href="#top">تواصل عبر واتساب</a>
   </div>
@@ -197,14 +197,22 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 const CONFIG={
   names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",moods:"المزاجات"},
   icons:{medals:"🏅",titles:"👑",layouts:"🎨",moods:"😊"},   // أيقونة المجلد لو مفيش صورة
-  covers:{},   // اختياري: غلاف مخصص للمجلد، مثال: {medals:"images/cover-medals.png"}
+  covers:{},
+  auto:true,    // true = تظهر أي صورة ترفعيها في images/<اسم القسم> تلقائياً
+  repo:"",      // اتركيه فاضي (بيتعرف تلقائياً من رابط الموقع) أو اكتبي "اسم-حسابك/اسم-الريبو"
+  reverse:false, // true = الأحدث أسماءً (الأكبر ترتيباً) يظهر أولاً   // اختياري: غلاف مخصص للمجلد، مثال: {medals:"images/cover-medals.png"}
   social:[["انستغرام","#top"],["ديسكورد","#top"],["واتساب","#top"]],
   contact:"#top",
   views:true,          // false = إخفاء عدّاد المشاهدات
   ns:"floradesign-7k2" // غيّريه لأي اسم فريد خاص بك (حروف إنجليزي وأرقام)
 };
 const $=s=>document.querySelector(s);
-const all=Object.keys(works).flatMap(k=>works[k].map(w=>({...w,k})));
+let all=[];let autoDone=false;let IO2;
+const F={};const fobj=k=>F[k]||(F[k]={key:`${CONFIG.ns}_folder_${k}`});
+function hash(s){let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)}
+const slug=w=>{const b=(w.id||(w.image?decodeURIComponent(w.image.split("/").pop()).replace(/\.[^.]+$/,""):"")).toLowerCase().replace(/[^a-z0-9_-]/g,"");return b||("h"+hash(w.image||w.t||""))};
+function rebuild(){all=Object.keys(works).flatMap(k=>works[k].map(w=>{w.k=k;w.key=`${CONFIG.ns}_${k}_${slug(w)}`;return w;}));}
+rebuild();
 const mags=(typeof magazines!=="undefined"?magazines:[]);
 mags.forEach((m,i)=>{m.key=`${CONFIG.ns}_mag_${(m.id||"m"+i).toLowerCase().replace(/[^a-z0-9_-]/g,"")}`;});
 let mi=0,pi=0;
@@ -239,15 +247,14 @@ document.addEventListener("keydown",e=>{if(!$("#rd").classList.contains("on"))re
   if(e.key==="Escape")closeMag();if(e.key==="ArrowRight")showPage(pi-1);if(e.key==="ArrowLeft")showPage(pi+1);});
 let cur="all",list=[],idx=0;
 const API="https://countapi.mileshilliard.com/api/v1/";
-all.forEach((w,i)=>{const s=(w.id||(w.image?w.image.split("/").pop().replace(/\.[^.]+$/,""):"")).toLowerCase().replace(/[^a-z0-9_-]/g,"");w.key=`${CONFIG.ns}_${w.k}_${s||"n"+i}`;});
 function paint(){paintMags();
   document.querySelectorAll(".card").forEach(c=>{const w=list[+c.dataset.i];const b=c.querySelector(".vc");if(b&&w)b.textContent=w.v??"…";});
-  document.querySelectorAll(".fcard").forEach(c=>{const k=c.dataset.k;const s=all.filter(w=>w.k===k).reduce((a,w)=>a+(+w.v||0),0);const b=c.querySelector(".fvc");if(b)b.textContent=CONFIG.views?"👁 "+s:"";});
-  if($("#fd").classList.contains("on"))$("#fv").textContent=CONFIG.views?"👁 "+all.filter(w=>w.k===cur).reduce((a,w)=>a+(+w.v||0),0):"";
+  document.querySelectorAll(".fcard").forEach(c=>{const o=fobj(c.dataset.k);const b=c.querySelector(".fvc");if(b)b.textContent=CONFIG.views&&o.v!==undefined?"👁 "+o.v:"";});
+  if($("#fd").classList.contains("on")){const o=fobj(cur);$("#fv").textContent=CONFIG.views&&o.v!==undefined?"👁 "+o.v:"";}
   if($("#lb").classList.contains("on")&&list[idx])$("#lv").textContent="👁 "+(list[idx].v??"…")+" مشاهدة";
 }
 async function call(mode,w){try{const r=await fetch(API+mode+"/"+w.key);const d=await r.json();const n=parseInt(d.value,10);return isNaN(n)?0:n}catch(e){return null}}
-async function loadViews(){await Promise.all([...all,...mags].map(async w=>{const n=await call("get",w);if(n!==null)w.v=n;}));paint();}
+async function loadViews(){const fs=Object.keys(works).filter(k=>works[k].length).map(fobj);await Promise.all([...mags,...fs].map(async w=>{const n=await call("get",w);if(n!==null)w.v=n;}));paint();}
 async function addView(w){let seen=false;try{seen=sessionStorage.getItem(w.key)}catch(e){}
   if(seen)return;try{sessionStorage.setItem(w.key,"1")}catch(e){}
   const n=await call("hit",w);if(n!==null){w.v=n;paint();}}
@@ -257,13 +264,16 @@ function render(){
   const ks=Object.keys(works).filter(k=>works[k].length);
   $("#folders").innerHTML=ks.map(k=>{const items=works[k];const cv=CONFIG.covers[k]||(items.find(w=>w.image)||{}).image;const n=CONFIG.names[k]||k;
     return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy">`:(CONFIG.icons[k]||"📁")}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;}).join("");
-  if(!ks.length)$("#works").style.display="none";
+  if(!ks.length&&autoDone)$("#works").style.display="none";
   paint();
 }
 function openFolder(k){cur=k;list=all.filter(w=>w.k===k);
   $("#ft").textContent=(CONFIG.icons[k]||"📁")+" "+(CONFIG.names[k]||k);$("#fc").textContent=list.length+" تصميم";
   $("#fg").innerHTML=list.map((w,i)=>`<button class="card" data-i="${i}"><span class="eye">👁 <b class="vc">${w.v??"…"}</b></span><div class="thumb${w.image?' im':''}" ${bg(w)}>${thumb(w)}</div><div class="ov"><b>${w.t}</b><small>${w.d||""}</small></div></button>`).join("");
-  $("#fd").classList.add("on");document.body.style.overflow="hidden";$("#fg").scrollTop=0;paint();}
+  $("#fd").classList.add("on");document.body.style.overflow="hidden";$("#fg").scrollTop=0;paint();
+  if(CONFIG.views){addView(fobj(k));if(IO2)IO2.disconnect();
+    IO2=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;IO2.unobserve(x.target);const w=list[+x.target.dataset.i];if(w&&w.v===undefined)call("get",w).then(n=>{if(n!==null){w.v=n;paint();}});}),{root:$("#fg"),rootMargin:"400px"});
+    document.querySelectorAll("#fg .card").forEach(c=>IO2.observe(c));}}
 function closeFolder(){$("#fd").classList.remove("on");document.body.style.overflow="";}
 function open(i){idx=(i+list.length)%list.length;const w=list[idx];
   $("#lt").className="thumb"+(w.image?" im":"");$("#lt").style.background=w.image?"":(w.c?`linear-gradient(135deg,${w.c[0]},${w.c[1]})`:"");$("#lt").innerHTML=thumb(w);
@@ -281,12 +291,28 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#fd").classList.contains("on")&&!$("#lb").classList.contains("on")&&!$("#rd").classList.contains("on"))closeFolder();});
 document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("on"))return;
   if(e.key==="Escape")close();if(e.key==="ArrowRight")open(idx-1);if(e.key==="ArrowLeft")open(idx+1);});
-$("#stats").innerHTML=[[all.length,"عمل منجز"],...Object.keys(works).map(k=>[works[k].length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");
+function renderStats(){$("#stats").innerHTML=[[all.length,"عمل منجز"],...Object.keys(works).map(k=>[works[k].length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");}
+renderStats();
 $("#socials").innerHTML=CONFIG.social.map(([n,u])=>`<a href="${u}">${n}</a>`).join("");
 $("#cta-link").href=CONFIG.contact;
+function repoInfo(){if(CONFIG.repo)return CONFIG.repo;const m=location.hostname.match(/^([^.]+)\.github\.io$/);if(!m)return"";const s=location.pathname.split("/")[1];return m[1]+"/"+(s&&!/\.\w+$/.test(s)?s:m[1]+".github.io");}
+async function listDir(repo,dir){const ck="gh_"+repo+"_"+dir;let c=null;try{c=JSON.parse(localStorage.getItem(ck)||"null")}catch(e){}
+  if(c&&Date.now()-c.t<600000)return c.f;
+  try{const r=await fetch(`https://api.github.com/repos/${repo}/contents/${dir}`);if(r.status===404)return[];if(!r.ok)throw 0;const j=await r.json();
+    const f=j.filter(x=>x.type==="file"&&/\.(png|jpe?g|gif|webp|svg)$/i.test(x.name)).map(x=>x.name);
+    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),f}))}catch(e){}return f;}catch(e){return c?c.f:[];}}
+async function autoLoad(){const repo=repoInfo();
+  if(CONFIG.auto&&repo){
+    await Promise.all(Object.keys(CONFIG.names).map(async k=>{const dir="images/"+k;let files=await listDir(repo,dir);if(!files.length)return;
+      files.sort((a,b)=>a.localeCompare(b,"ar",{numeric:true}));if(CONFIG.reverse)files.reverse();
+      works[k]=works[k]||[];const have=new Set(works[k].map(w=>{try{return decodeURIComponent(w.image||"")}catch(e){return w.image||""}}));
+      files.forEach(f=>{if(have.has(dir+"/"+f))return;works[k].push({t:f.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),d:"",image:dir+"/"+encodeURIComponent(f)});});}));
+  }
+  autoDone=true;rebuild();renderStats();render();if(CONFIG.views)loadViews();}
 renderMags();
 render();
 if(CONFIG.views)loadViews();else document.head.insertAdjacentHTML('beforeend','<style>.eye,.tv{display:none!important}</style>');
+autoLoad();
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});
 document.querySelectorAll(".rv").forEach(el=>io.observe(el));
 addEventListener("scroll",()=>{$("#up").style.display=scrollY>500?"block":"none"});

@@ -80,7 +80,29 @@
 }
 
 /* لمعة عابرة للأزرار والبطاقات */
-.btn, .fcard .cov{position:relative;overflow:hidden}
+.fcard .rose-badge{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:84px;height:84px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(212,175,55,.22), rgba(20,20,25,.92));
+  border:1px solid rgba(212,175,55,.45);
+  box-shadow:0 8px 24px rgba(0,0,0,.45), 0 0 18px rgba(212,175,55,.18);
+  font-size:2.9rem;
+  line-height:1;
+}
+.fcard .rose-badge .top-mark{
+  position:absolute;
+  top:-12px;
+  left:50%;
+  transform:translateX(-50%) rotate(-6deg);
+  font-size:1.55rem;
+  line-height:1;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.65));
+}
+.fcard .cov{position:relative;overflow:hidden}
 .btn::after, .fcard .cov::after{
   content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
   background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent);
@@ -197,6 +219,10 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 .fcard .ftab{position:absolute;top:-14px;right:16px;z-index:2;background:linear-gradient(90deg,var(--a),var(--b));color:#111;padding:1px 16px;border-radius:12px 12px 0 0;font-size:.85rem;font-weight:800}
 .fcard h3{margin:18px 0 0;font-size:1.25rem;font-family:'Reem Kufi','Cairo',sans-serif}
 .fcard small{display:block;color:var(--muted);font-size:.9rem}
+.fsubs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 5% 4px;justify-content:center;border-bottom:1px solid var(--line);background:rgba(16,16,20,.5)}
+.fsubs button{border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 16px;border-radius:99px;font:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:.2s}
+.fsubs button.on,.fsubs button:hover{background:linear-gradient(90deg,var(--a),var(--b));color:#111;border-color:transparent}
+.card .subtag{position:absolute;bottom:12px;right:12px;background:var(--glass);backdrop-filter:blur(6px);padding:2px 10px;border-radius:99px;font-size:.75rem;border:1px solid var(--line);color:var(--muted)}
 #fd{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:55}
 #fd.on{display:flex}
 .fbar{display:flex;align-items:center;gap:12px;padding:10px 5%;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--glass);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -286,7 +312,7 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
   <small>© 2027 فلورا ديزاين. جميع الحقوق محفوظة.</small>
 </footer>
 
-<div id="fd"><div class="fbar"><b id="ft"></b><span class="eye" id="fv"></span><span id="fc"></span><button id="fx" aria-label="إغلاق">✕</button></div><div class="grid" id="fg"></div></div>
+<div id="fd"><div class="fbar"><b id="ft"></b><span class="eye" id="fv"></span><span id="fc"></span><button id="fx" aria-label="إغلاق">✕</button></div><div class="fsubs" id="fsubs" style="display:none"></div><div class="grid" id="fg"></div></div>
 <div id="rd"><div class="rbar"><b id="rt"></b><select id="rsel" aria-label="الصفحة"></select><span id="rn"></span><a id="rl" target="_blank" rel="noopener" style="display:none"></a><span class="eye" id="rv" style="position:static;background:none"></span><button id="rx" aria-label="إغلاق">✕</button></div><button class="nv" id="rprev" aria-label="السابقة">›</button><button class="nv" id="rnext" aria-label="التالية">‹</button><div class="rimg" id="ri"></div></div>
 <button id="up" aria-label="للأعلى">↑</button>
 <div id="lb"><div class="box"><button id="x" aria-label="إغلاق">✕</button><button class="nv" id="prev" aria-label="السابق">›</button><button class="nv" id="next" aria-label="التالي">‹</button><div class="thumb" id="lt"></div><div class="info"><h3 id="ltt"></h3><p id="ltd"></p><span class="eye" id="lv"></span></div></div></div>
@@ -306,7 +332,13 @@ const CONFIG={
   },
   burstIcons:["✨","🌸","🤍","⭐","✿","🥀"], // الوردات واللمعات المتناثرة عند الضغط
   names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",moods:"المزاجات",stamps:"الأختام"},
-  icons:{medals:"🏅",titles:"👑",layouts:"🎨",moods:"😊",stamps:"🔖"},
+  icons:{
+    medals:{rose:"🌸",mark:"🏅"},
+    titles:{rose:"🌸",mark:"👑"},
+    layouts:{rose:"🌸",mark:"🎨"},
+    moods:{rose:"🌸",mark:"😊"},
+    stamps:{rose:"🌸",mark:"🔖"}
+  },
   covers:{
     medals:"images/cover-medals.png",
     titles:"images/cover-titles.png",
@@ -353,7 +385,7 @@ function burstPetals(x,y){
   }
 }
 document.addEventListener("pointerdown",e=>{
-  const target=e.target.closest("button, a, .fcard, .card, .mcard, .logo");
+  const target=e.target.closest(".fcard, .card");
   if(!target)return;
   burstPetals(e.clientX,e.clientY);
 });
@@ -363,7 +395,26 @@ let all=[];let autoDone=false;let IO2;
 const F={};const fobj=k=>F[k]||(F[k]={key:`${CONFIG.ns}_folder_${k}`});
 function hash(s){let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)}
 const slug=w=>{const b=(w.id||(w.image?decodeURIComponent(w.image.split("/").pop()).replace(/\.[^.]+$/,""):"")).toLowerCase().replace(/[^a-z0-9_-]/g,"");return b||("h"+hash(w.image||w.t||""))};
-function rebuild(){if(typeof works==="undefined"||!works)window.works={};all=Object.keys(works).flatMap(k=>(works[k]||[]).map(w=>{w.k=k;w.key=`${CONFIG.ns}_${k}_${slug(w)}`;return w;}));}
+function rebuild(){
+  if(typeof works==="undefined"||!works)window.works={};
+  all=[];
+  Object.keys(works).forEach(k=>{
+    const entry=works[k];
+    if(Array.isArray(entry)){
+      entry.forEach(w=>{w.k=k;w.sub=w.sub||"";w.key=`${CONFIG.ns}_${k}_${slug(w)}`;all.push(w);});
+    }else if(entry&&typeof entry==="object"){
+      Object.keys(entry).forEach(sub=>{
+        (entry[sub]||[]).forEach(w=>{w.k=k;w.sub=sub;w.key=`${CONFIG.ns}_${k}_${sub}_${slug(w)}`;all.push(w);});
+      });
+    }
+  });
+}
+function sectionItems(k){
+  const entry=works[k];
+  if(Array.isArray(entry))return entry;
+  if(entry&&typeof entry==="object")return Object.values(entry).flat();
+  return [];
+}
 rebuild();
 const mags=(typeof magazines!=="undefined"?magazines:[]);
 mags.forEach((m,i)=>{m.key=`${CONFIG.ns}_mag_${(m.id||"m"+i).toLowerCase().replace(/[^a-z0-9_-]/g,"")}`;});
@@ -417,31 +468,60 @@ function render(){
   const extra=["moods","stamps"].filter(k=>!base.includes(k));
   const ks=[...base,...extra];
   $("#folders").innerHTML=ks.map(k=>{
-    const items=works[k]||[];
+    const items=sectionItems(k);
     const hasCustomCover=Boolean(CONFIG.covers[k]);
     const itemImg=(items.find(w=>w.image)||{}).image;
     const cv=hasCustomCover?CONFIG.covers[k]:itemImg;
     const n=CONFIG.names[k]||k;
-    const icon=CONFIG.icons[k]||"📁";
-    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${icon}'}))">`:`<span>${icon}</span>`}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
+    const ic=CONFIG.icons[k];
+    const rose=(ic&&ic.rose)||"🌸";
+    const mark=(ic&&ic.mark)||(typeof ic==="string"?ic:"✨");
+    const badgeHtml=`<span class="rose-badge" aria-hidden="true"><span class="top-mark">${mark}</span>${rose}</span>`;
+    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" onerror="this.outerHTML=${JSON.stringify(badgeHtml)}">`:badgeHtml}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
   }).join("");
   if(!ks.length&&autoDone)$("#works").style.display="none";
   paint();
 }
-function openFolder(k){cur=k;list=all.filter(w=>w.k===k);
-  $("#ft").textContent=(CONFIG.icons[k]||"📁")+" "+(CONFIG.names[k]||k);$("#fc").textContent=list.length+" تصميم";
-  $("#fg").innerHTML=list.map((w,i)=>`<button class="card" data-i="${i}"><span class="eye">👁 <b class="vc">${w.v??"…"}</b></span><div class="thumb${w.image?' im':''}" ${bg(w)}>${thumb(w)}</div><div class="ov"><b>${w.t}</b><small>${w.d||""}</small></div></button>`).join("");
-  $("#fd").classList.add("on");document.body.style.overflow="hidden";$("#fg").scrollTop=0;paint();
-  if(CONFIG.views){addView(fobj(k));if(IO2)IO2.disconnect();
+let curSub="";
+function paintFolderGrid(items){
+  list=items;
+  $("#fc").textContent=list.length+" تصميم";
+  $("#fg").innerHTML=list.map((w,i)=>`<button class="card" data-i="${i}"><span class="eye">👁 <b class="vc">${w.v??"…"}</b></span>${w.sub?`<span class="subtag">${w.sub}</span>`:""}<div class="thumb${w.image?' im':''}" ${bg(w)}>${thumb(w)}</div><div class="ov"><b>${w.t}</b><small>${w.d||""}</small></div></button>`).join("");
+  $("#fg").scrollTop=0;
+  paint();
+  if(CONFIG.views){if(IO2)IO2.disconnect();
     IO2=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;IO2.unobserve(x.target);const w=list[+x.target.dataset.i];if(w&&w.v===undefined)call("get",w).then(n=>{if(n!==null){w.v=n;paint();}});}),{root:$("#fg"),rootMargin:"400px"});
-    document.querySelectorAll("#fg .card").forEach(c=>IO2.observe(c));}}
+    document.querySelectorAll("#fg .card").forEach(c=>IO2.observe(c));}
+}
+function openFolder(k,sub=""){
+  cur=k;curSub=sub;
+  const secAll=all.filter(w=>w.k===k);
+  const subs=[...new Set(secAll.map(w=>w.sub).filter(Boolean))];
+  const _ic=CONFIG.icons[k];const _lbl=_ic?(typeof _ic==="string"?_ic:(_ic.rose+(_ic.mark||""))):"📁";$("#ft").textContent=_lbl+" "+(CONFIG.names[k]||k);
+  const bar=$("#fsubs");
+  if(subs.length){
+    bar.style.display="flex";
+    bar.innerHTML=`<button class="${!sub?"on":""}" data-sub="">الكل (${secAll.length})</button>`+subs.map(s=>{
+      const cnt=secAll.filter(w=>w.sub===s).length;
+      return `<button class="${sub===s?"on":""}" data-sub="${s}">${s} (${cnt})</button>`;
+    }).join("");
+  }else{
+    bar.style.display="none";
+    bar.innerHTML="";
+  }
+  const filtered=sub?secAll.filter(w=>w.sub===sub):secAll;
+  $("#fd").classList.add("on");document.body.style.overflow="hidden";
+  paintFolderGrid(filtered);
+  if(CONFIG.views)addView(fobj(k));
+}
 function closeFolder(){$("#fd").classList.remove("on");document.body.style.overflow="";}
 function open(i){idx=(i+list.length)%list.length;const w=list[idx];
   $("#lt").className="thumb"+(w.image?" im":"");$("#lt").style.background=w.image?"":(w.c?`linear-gradient(135deg,${w.c[0]},${w.c[1]})`:"");$("#lt").innerHTML=thumb(w);
   $("#ltt").textContent=w.t;$("#ltd").textContent=w.d||"";$("#lb").classList.add("on");if(CONFIG.views){paint();addView(w);}}
 const close=()=>$("#lb").classList.remove("on");
 document.addEventListener("click",e=>{
-  const f=e.target.closest(".fcard");if(f){openFolder(f.dataset.k);return}
+  const f=e.target.closest(".fcard");if(f){openFolder(f.dataset.k,"");return}
+  const sb=e.target.closest("#fsubs button");if(sb){openFolder(cur,sb.dataset.sub||"");return}
   if(e.target.id==="fx")closeFolder();
   const c=e.target.closest(".card");if(c){open(+c.dataset.i);return}
   if(e.target.id==="prev")open(idx-1);
@@ -452,24 +532,55 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#fd").classList.contains("on")&&!$("#lb").classList.contains("on")&&!$("#rd").classList.contains("on"))closeFolder();});
 document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("on"))return;
   if(e.key==="Escape")close();if(e.key==="ArrowRight")open(idx-1);if(e.key==="ArrowLeft")open(idx+1);});
-function renderStats(){const ks=[...new Set([...Object.keys(works||{}),"moods","stamps"])];$("#stats").innerHTML=[[all.length,"عمل منجز"],...ks.map(k=>[(works[k]||[]).length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");}
+function renderStats(){const ks=[...new Set([...Object.keys(works||{}),"moods","stamps"])];$("#stats").innerHTML=[[all.length,"عمل منجز"],...ks.map(k=>[sectionItems(k).length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");}
 renderStats();
 $("#socials").innerHTML=CONFIG.social.map(([n,u])=>`<a href="${u}">${n}</a>`).join("");
 $("#cta-link").href=CONFIG.contact;
 function repoInfo(){if(CONFIG.repo)return CONFIG.repo;const m=location.hostname.match(/^([^.]+)\.github\.io$/);if(!m)return"";const s=location.pathname.split("/")[1];return m[1]+"/"+(s&&!/\.\w+$/.test(s)?s:m[1]+".github.io");}
-async function listDir(repo,dir){const ck="gh_"+repo+"_"+dir;let c=null;try{c=JSON.parse(localStorage.getItem(ck)||"null")}catch(e){}
+async function scanDir(repo,dir,k,sub=""){
+  const files=await listDir(repo,dir);
+  const direct=files.filter(x=>x.type==="file"&&/\.(png|jpe?g|gif|webp|svg)$/i.test(x.name));
+  const dirs=files.filter(x=>x.type==="dir");
+  if(direct.length){
+    direct.sort((a,b)=>a.name.localeCompare(b.name,"ar",{numeric:true}));
+    if(CONFIG.reverse)direct.reverse();
+    if(sub){
+      works[k]=(works[k]&&!Array.isArray(works[k]))?works[k]:{};
+      works[k][sub]=works[k][sub]||[];
+      const have=new Set(works[k][sub].map(w=>{try{return decodeURIComponent(w.image||"")}catch(e){return w.image||""}}));
+      direct.forEach(f=>{
+        const path=dir+"/"+f.name;
+        if(have.has(path))return;
+        works[k][sub].push({t:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),d:"",sub,image:dir+"/"+encodeURIComponent(f.name)});
+      });
+    }else{
+      works[k]=Array.isArray(works[k])?works[k]:[];
+      const have=new Set(works[k].map(w=>{try{return decodeURIComponent(w.image||"")}catch(e){return w.image||""}}));
+      direct.forEach(f=>{
+        const path=dir+"/"+f.name;
+        if(have.has(path))return;
+        works[k].push({t:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),d:"",sub:"",image:dir+"/"+encodeURIComponent(f.name)});
+      });
+    }
+  }
+  for(const d of dirs){
+    await scanDir(repo,dir+"/"+d.name,k,sub?sub+" / "+d.name:d.name);
+  }
+}
+async function listDir(repo,dir){
+  const ck="gh_"+repo+"_"+dir;let c=null;try{c=JSON.parse(localStorage.getItem(ck)||"null")}catch(e){}
   if(c&&Date.now()-c.t<600000)return c.f;
   try{const r=await fetch(`https://api.github.com/repos/${repo}/contents/${dir}`);if(r.status===404)return[];if(!r.ok)throw 0;const j=await r.json();
-    const f=j.filter(x=>x.type==="file"&&/\.(png|jpe?g|gif|webp|svg)$/i.test(x.name)).map(x=>x.name);
-    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),f}))}catch(e){}return f;}catch(e){return c?c.f:[];}}
-async function autoLoad(){const repo=repoInfo();
+    const f=Array.isArray(j)?j.map(x=>({name:x.name,type:x.type})):[];
+    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),f}))}catch(e){}return f;}catch(e){return c?c.f:[];}
+}
+async function autoLoad(){
+  const repo=repoInfo();
   if(CONFIG.auto&&repo){
-    await Promise.all(Object.keys(CONFIG.names).map(async k=>{const dir="images/"+k;let files=await listDir(repo,dir);if(!files.length)return;
-      files.sort((a,b)=>a.localeCompare(b,"ar",{numeric:true}));if(CONFIG.reverse)files.reverse();
-      works[k]=works[k]||[];const have=new Set(works[k].map(w=>{try{return decodeURIComponent(w.image||"")}catch(e){return w.image||""}}));
-      files.forEach(f=>{if(have.has(dir+"/"+f))return;works[k].push({t:f.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),d:"",image:dir+"/"+encodeURIComponent(f)});});}));
+    await Promise.all(Object.keys(CONFIG.names).map(async k=>scanDir(repo,"images/"+k,k,"")));
   }
-  autoDone=true;rebuild();renderStats();render();if(CONFIG.views)loadViews();}
+  autoDone=true;rebuild();renderStats();render();if(CONFIG.views)loadViews();
+}
 renderMags();
 render();
 if(CONFIG.views)loadViews();else document.head.insertAdjacentHTML('beforeend','<style>.eye,.tv{display:none!important}</style>');

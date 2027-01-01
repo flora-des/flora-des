@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -273,6 +274,11 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
   <div class="grid" id="mg"></div>
 </section>
 
+<section id="design-topics">
+  <div class="head rv"><h2>🎨 المواضيع</h2><p class="sub">مواضيع وتجميعات تصاميم منشورة مع إمكانية فتح المعاينة والانتقال للموضوع الأصلي</p></div>
+  <div class="grid" id="dt"></div>
+</section>
+
 <section id="about">
   <div class="about rv">
     <h2 class="grad">عنّي</h2>
@@ -310,10 +316,11 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 <div id="fd"><div class="fbar"><b id="ft"></b><span class="eye" id="fv"></span><span id="fc"></span><button id="fx" aria-label="إغلاق">✕</button></div><div class="fsubs" id="fsubs" style="display:none"></div><div class="grid" id="fg"></div></div>
 <div id="rd"><div class="rbar"><b id="rt"></b><select id="rsel" aria-label="الصفحة"></select><span id="rn"></span><a id="rl" target="_blank" rel="noopener" style="display:none"></a><span class="eye" id="rv" style="position:static;background:none"></span><button id="rx" aria-label="إغلاق">✕</button></div><button class="nv" id="rprev" aria-label="السابقة">›</button><button class="nv" id="rnext" aria-label="التالية">‹</button><div class="rimg" id="ri"></div></div>
 <button id="up" aria-label="للأعلى">↑</button>
-<div id="lb"><div class="box"><button id="x" aria-label="إغلاق">✕</button><button class="nv" id="prev" aria-label="السابق">›</button><button class="nv" id="next" aria-label="التالي">‹</button><div class="thumb" id="lt"></div><div class="info"><h3 id="ltt"></h3><p id="ltd"></p><span class="eye" id="lv"></span></div></div></div>
+<div id="lb"><div class="box"><button id="x" aria-label="إغلاق">✕</button><button class="nv" id="prev" aria-label="السابق">›</button><button class="nv" id="next" aria-label="التالي">‹</button><div class="thumb" id="lt"></div><div class="info"><h3 id="ltt"></h3><p id="ltd"></p><div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn o" id="lurl" target="_blank" rel="noopener" style="display:none;margin:0;padding:8px 18px;font-size:.9rem">مشاهدة الموضوع الأصلي ↗</a><span class="eye" id="lv"></span></div></div></div></div>
 
 <script src="works.js"></script>
 <script src="magazines.js"></script>
+<script src="design-topics.js"></script>
 <script>
 // ✏️ إعدادات الموقع: بدّلي الروابط والألوان وأسماء صور الأغلفة حسب رغبتك
 const CONFIG={
@@ -326,13 +333,15 @@ const CONFIG={
     cardDark:"#141419"
   },
   burstIcons:["✨","🌸","🤍","⭐","✿","🥀"], // الوردات واللمعات المتناثرة عند الضغط
-  names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",moods:"المزاجات",stamps:"الأختام"},
+  names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",moods:"المزاجات",stamps:"الأختام",looks:"اللوكات",group_colors:"ألوان المجموعات"},
   icons:{
     medals:{rose:"🌸",mark:"🏅"},
     titles:{rose:"🌸",mark:"👑"},
     layouts:{rose:"🌸",mark:"🎨"},
     moods:{rose:"🌸",mark:"😊"},
-    stamps:{rose:"🌸",mark:"🔖"}
+    stamps:{rose:"🌸",mark:"🔖"},
+    looks:{rose:"🌸",mark:"✨"},
+    group_colors:{rose:"🌸",mark:"🎭"}
   },
   covers:{
     medals:"images/cover-medals.png",
@@ -512,7 +521,10 @@ function openFolder(k,sub=""){
 function closeFolder(){$("#fd").classList.remove("on");document.body.style.overflow="";}
 function open(i){idx=(i+list.length)%list.length;const w=list[idx];
   $("#lt").className="thumb"+(w.image?" im":"");$("#lt").style.background=w.image?"":(w.c?`linear-gradient(135deg,${w.c[0]},${w.c[1]})`:"");$("#lt").innerHTML=thumb(w);
-  $("#ltt").textContent=w.t;$("#ltd").textContent=w.d||"";$("#lb").classList.add("on");if(CONFIG.views){paint();addView(w);}}
+  $("#ltt").textContent=w.t;$("#ltd").textContent=w.d||"";
+  const lu=$("#lurl");const src=w.sourceUrl||w.topicUrl||w.url||"";
+  if(src){lu.href=src;lu.textContent=w.linkText||"مشاهدة الموضوع الأصلي ↗";lu.style.display="";}else{lu.style.display="none";}
+  $("#lb").classList.add("on");if(CONFIG.views){paint();addView(w);}}
 const close=()=>$("#lb").classList.remove("on");
 document.addEventListener("click",e=>{
   const f=e.target.closest(".fcard");if(f){openFolder(f.dataset.k,"");return}
@@ -576,7 +588,57 @@ async function autoLoad(){
   }
   autoDone=true;rebuild();renderStats();render();if(CONFIG.views)loadViews();
 }
+const designTopicsList=(typeof designTopics!=="undefined"?designTopics:[]);
+designTopicsList.forEach((d,i)=>{d.key=`${CONFIG.ns}_dt_${(d.id||"dt"+i).toLowerCase().replace(/[^a-z0-9_-]/g,"")}`;});
+let dti=0,dtpi=0,readerMode="mag";
+function paintDesignTopics(){
+  document.querySelectorAll(".dtcard").forEach(c=>{const d=designTopicsList[+c.dataset.dti];const b=c.querySelector(".dtvc");if(b&&d)b.textContent=d.v??"…";});
+  if($("#rd").classList.contains("on")&&readerMode==="dt"&&designTopicsList[dti])$("#rv").textContent=CONFIG.views?"👁 "+(designTopicsList[dti].v??"…"):"";
+}
+function detectForumName(url, fallback=""){
+  if(fallback)return fallback;
+  if(!url||url==="#top")return"منتدى التصميم";
+  try{
+    const host=new URL(url,location.href).hostname.replace(/^www\./i,"").toLowerCase();
+    const map={
+      "sham-alro7.com":"سهام الروح",
+      "layaly-alomar.com":"ليالي العمر",
+      "anin-ro7.com":"أنين الروح"
+    };
+    if(map[host])return map[host];
+    const base=host.split(".")[0]||host;
+    return base.replace(/[-_]+/g," ");
+  }catch(e){
+    return"منتدى التصميم";
+  }
+}
+function renderDesignTopics(){
+  const el=$("#dt");if(!el)return;
+  if(!designTopicsList.length){$("#design-topics").style.display="none";return;}
+  el.innerHTML=designTopicsList.map((d,i)=>{
+    const srcName=detectForumName(d.sourceUrl,d.source);
+    return `<div class="mcard dtcard" data-dti="${i}"><button class="pic dt-open" data-dti="${i}" aria-label="${d.t}"><img src="${(d.pages&&d.pages[0]&&d.pages[0].image)||d.image||""}" alt="${d.t}" loading="lazy"></button><div class="inf"><h3>${d.t}</h3>${d.d?`<p>${d.d}</p>`:""}<p>📌 المنتدى: ${d.sourceUrl?`<a href="${d.sourceUrl}" target="_blank" rel="noopener">${srcName}</a>`:srcName}</p><div class="row"><span class="pg">🖼️ ${(d.pages&&d.pages.length)||1} ${d.unit||"معاينة"}</span><span class="eye">👁 <b class="dtvc">${d.v??"…"}</b></span></div><div class="acts"><button class="btn dt-open" data-dti="${i}">${d.openText||"استعراض الموضوع"}</button>${d.sourceUrl?`<a class="btn o" href="${d.sourceUrl}" target="_blank" rel="noopener">${d.linkText||"الموضوع الأصلي ↗"}</a>`:""}</div></div></div>`;
+  }).join("");
+}
+function openDesignTopic(i){
+  readerMode="dt";dti=i;const d=designTopicsList[i];
+  const pages=(d.pages&&d.pages.length)?d.pages:[{t:d.t,image:d.image}];
+  $("#rt").textContent=d.t;
+  $("#rsel").innerHTML=pages.map((g,j)=>`<option value="${j}">${j+1}. ${g.t||d.t}</option>`).join("");
+  const one=pages.length<2;["#rprev","#rnext","#rsel","#rn"].forEach(s=>$(s).style.display=one?"none":"");
+  const rl=$("#rl");if(d.sourceUrl){rl.href=d.sourceUrl;rl.textContent=d.linkText||"الموضوع الأصلي ↗";rl.style.display="";}else rl.style.display="none";
+  $("#rd").classList.add("on");document.body.style.overflow="hidden";
+  dtpi=0;const pg=pages[0];
+  $("#ri").classList.remove("nat");$("#ri").innerHTML=`<img src="${pg.image}" alt="${pg.t||d.t}">`;$("#ri").scrollTop=0;
+  $("#rn").textContent="1 / "+pages.length;
+  if(CONFIG.views){paintDesignTopics();addView(d);}
+}
+document.addEventListener("click",e=>{
+  const dt=e.target.closest("#dt .dt-open");
+  if(dt){openDesignTopic(+dt.dataset.dti);return;}
+});
 renderMags();
+renderDesignTopics();
 render();
 document.addEventListener("error", e => {
   const img = e.target;

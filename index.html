@@ -1,5 +1,3 @@
-
-100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -644,10 +642,8 @@ async function autoLoadTopics(repo){
     existingIds.add(id);
     added = true;
   }
-  if (added || dirs.length){
-    renderDesignTopics();
-    if (CONFIG.views) loadViews();
-  }
+  renderDesignTopics();
+  if (added && CONFIG.views) loadViews();
 }
 async function autoLoad(){
   const repo=repoInfo();
@@ -682,8 +678,9 @@ function detectForumName(url, fallback=""){
   }
 }
 function renderDesignTopics(){
-  const el=$("#dt");if(!el)return;
-  if(!designTopicsList.length){$("#design-topics").style.display="none";return;}
+  const el=$("#dt");const sec=$("#design-topics");if(!el||!sec)return;
+  if(!designTopicsList.length){sec.style.display="none";return;}
+  sec.style.display="";
   el.innerHTML=designTopicsList.map((d,i)=>{
     const srcName=detectForumName(d.sourceUrl,d.source);
     return `<div class="mcard dtcard" data-dti="${i}"><button class="pic dt-open" data-dti="${i}" aria-label="${d.t}"><img src="${(d.pages&&d.pages[0]&&d.pages[0].image)||d.image||""}" alt="${d.t}" loading="lazy"></button><div class="inf"><h3>${d.t}</h3>${d.d?`<p>${d.d}</p>`:""}<p>📌 المنتدى: ${d.sourceUrl?`<a href="${d.sourceUrl}" target="_blank" rel="noopener">${srcName}</a>`:srcName}</p><div class="row"><span class="pg">🖼️ ${(d.pages&&d.pages.length)||1} ${d.unit||"معاينة"}</span><span class="eye">👁 <b class="dtvc">${d.v??"…"}</b></span></div><div class="acts"><button class="btn dt-open" data-dti="${i}">${d.openText||"استعراض الموضوع"}</button>${d.sourceUrl?`<a class="btn o" href="${d.sourceUrl}" target="_blank" rel="noopener">${d.linkText||"الموضوع الأصلي ↗"}</a>`:""}</div></div></div>`;

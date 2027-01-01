@@ -79,7 +79,6 @@
   100%{opacity:0;transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot))}
 }
 
-/* لمعة عابرة للأزرار والبطاقات */
 .fcard .rose-badge{
   position:relative;
   display:inline-flex;
@@ -105,7 +104,6 @@
   z-index:2;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.65));
 }
-
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
@@ -315,17 +313,9 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 <script src="works.js"></script>
 <script src="magazines.js"></script>
 <script>
-// ✏️ إعدادات الموقع: بدّلي الروابط والألوان وأسماء صور الأغلفة حسب رغبتك
 const CONFIG={
-  theme:{
-    a:"#d4af37",       // ذهبي فاخر
-    b:"#c0c0c0",       // فضي لامع
-    bgLight:"#0b0b0e", // أسود مخملي
-    cardLight:"#141419",
-    bgDark:"#0b0b0e",
-    cardDark:"#141419"
-  },
-  burstIcons:["✨","🌸","🤍","⭐","✿","🥀"], // الوردات واللمعات المتناثرة عند الضغط
+  theme:{a:"#d4af37",b:"#c0c0c0",bgLight:"#0b0b0e",cardLight:"#141419",bgDark:"#0b0b0e",cardDark:"#141419"},
+  burstIcons:["✨","🌸","🤍","⭐","✿","🥀"],
   names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",moods:"المزاجات",stamps:"الأختام"},
   icons:{
     medals:{rose:"🌸",mark:"🏅"},
@@ -351,14 +341,11 @@ const CONFIG={
 function applyTheme(){
   const t=CONFIG.theme;if(!t)return;
   const r=document.documentElement.style;
-  r.setProperty("--a",t.a);
-  r.setProperty("--b",t.b);
-  r.setProperty("--bg",t.bgDark);
-  r.setProperty("--card",t.cardDark);
+  r.setProperty("--a",t.a);r.setProperty("--b",t.b);
+  r.setProperty("--bg",t.bgDark);r.setProperty("--card",t.cardDark);
 }
 applyTheme();
 
-// تأثير تناثر الوردات والنجوم عند الضغط على أي زر أو أيقونة أو مجلد
 function burstPetals(x,y){
   const icons=CONFIG.burstIcons||["✨","🌸","⭐"];
   const count=10;
@@ -368,8 +355,7 @@ function burstPetals(x,y){
     el.textContent=icons[Math.floor(Math.random()*icons.length)];
     const angle=(Math.PI*2*i)/count + (Math.random()-.5)*.4;
     const dist=42+Math.random()*65;
-    el.style.left=x+"px";
-    el.style.top=y+"px";
+    el.style.left=x+"px";el.style.top=y+"px";
     el.style.setProperty("--dx",Math.cos(angle)*dist+"px");
     el.style.setProperty("--dy",Math.sin(angle)*dist+"px");
     el.style.setProperty("--rot",(Math.random()*180-90)+"deg");
@@ -472,117 +458,24 @@ function render(){
     const rose=(ic&&ic.rose)||"🌸";
     const mark=(ic&&ic.mark)||(typeof ic==="string"?ic:"✨");
     const badgeHtml=`<span class="rose-badge" aria-hidden="true"><span class="top-mark">${mark}</span>${rose}</span>`;
-    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" onerror="var d=document.createElement('div');d.innerHTML=${JSON.stringify(badgeHtml)};this.replaceWith(d.firstElementChild)">`:badgeHtml}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
+    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" data-cover-fallback="1">`:badgeHtml}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
   }).join("");
   if(!ks.length&&autoDone)$("#works").style.display="none";
   paint();
 }
-let curSub="";
-function paintFolderGrid(items){
-  list=items;
-  $("#fc").textContent=list.length+" تصميم";
-  $("#fg").innerHTML=list.map((w,i)=>`<button class="card" data-i="${i}"><span class="eye">👁 <b class="vc">${w.v??"…"}</b></span>${w.sub?`<span class="subtag">${w.sub}</span>`:""}<div class="thumb${w.image?' im':''}" ${bg(w)}>${thumb(w)}</div><div class="ov"><b>${w.t}</b><small>${w.d||""}</small></div></button>`).join("");
-  $("#fg").scrollTop=0;
-  paint();
-  if(CONFIG.views){if(IO2)IO2.disconnect();
-    IO2=new IntersectionObserver(es=>es.forEach(x=>{if(!x.isIntersecting)return;IO2.unobserve(x.target);const w=list[+x.target.dataset.i];if(w&&w.v===undefined)call("get",w).then(n=>{if(n!==null){w.v=n;paint();}});}),{root:$("#fg"),rootMargin:"400px"});
-    document.querySelectorAll("#fg .card").forEach(c=>IO2.observe(c));}
-}
-function openFolder(k,sub=""){
-  cur=k;curSub=sub;
-  const secAll=all.filter(w=>w.k===k);
-  const subs=[...new Set(secAll.map(w=>w.sub).filter(Boolean))];
-  const _ic=CONFIG.icons[k];const _lbl=_ic?(typeof _ic==="string"?_ic:(_ic.rose+(_ic.mark||""))):"📁";$("#ft").textContent=_lbl+" "+(CONFIG.names[k]||k);
-  const bar=$("#fsubs");
-  if(subs.length){
-    bar.style.display="flex";
-    bar.innerHTML=`<button class="${!sub?"on":""}" data-sub="">الكل (${secAll.length})</button>`+subs.map(s=>{
-      const cnt=secAll.filter(w=>w.sub===s).length;
-      return `<button class="${sub===s?"on":""}" data-sub="${s}">${s} (${cnt})</button>`;
-    }).join("");
-  }else{
-    bar.style.display="none";
-    bar.innerHTML="";
-  }
-  const filtered=sub?secAll.filter(w=>w.sub===sub):secAll;
-  $("#fd").classList.add("on");document.body.style.overflow="hidden";
-  paintFolderGrid(filtered);
-  if(CONFIG.views)addView(fobj(k));
-}
-function closeFolder(){$("#fd").classList.remove("on");document.body.style.overflow="";}
-function open(i){idx=(i+list.length)%list.length;const w=list[idx];
-  $("#lt").className="thumb"+(w.image?" im":"");$("#lt").style.background=w.image?"":(w.c?`linear-gradient(135deg,${w.c[0]},${w.c[1]})`:"");$("#lt").innerHTML=thumb(w);
-  $("#ltt").textContent=w.t;$("#ltd").textContent=w.d||"";$("#lb").classList.add("on");if(CONFIG.views){paint();addView(w);}}
-const close=()=>$("#lb").classList.remove("on");
-document.addEventListener("click",e=>{
-  const f=e.target.closest(".fcard");if(f){openFolder(f.dataset.k,"");return}
-  const sb=e.target.closest("#fsubs button");if(sb){openFolder(cur,sb.dataset.sub||"");return}
-  if(e.target.id==="fx")closeFolder();
-  const c=e.target.closest(".card");if(c){open(+c.dataset.i);return}
-  if(e.target.id==="prev")open(idx-1);
-  if(e.target.id==="next")open(idx+1);
-  if(e.target.id==="lb"||e.target.id==="x")close();
-  if(e.target.id==="up")scrollTo({top:0,behavior:"smooth"});
-});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#fd").classList.contains("on")&&!$("#lb").classList.contains("on")&&!$("#rd").classList.contains("on"))closeFolder();});
-document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("on"))return;
-  if(e.key==="Escape")close();if(e.key==="ArrowRight")open(idx-1);if(e.key==="ArrowLeft")open(idx+1);});
-function renderStats(){const ks=[...new Set([...Object.keys(works||{}),"moods","stamps"])];$("#stats").innerHTML=[[all.length,"عمل منجز"],...ks.map(k=>[sectionItems(k).length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");}
-renderStats();
-$("#socials").innerHTML=CONFIG.social.map(([n,u])=>`<a href="${u}">${n}</a>`).join("");
-$("#cta-link").href=CONFIG.contact;
-function repoInfo(){if(CONFIG.repo)return CONFIG.repo;const m=location.hostname.match(/^([^.]+)\.github\.io$/);if(!m)return"";const s=location.pathname.split("/")[1];return m[1]+"/"+(s&&!/\.\w+$/.test(s)?s:m[1]+".github.io");}
-async function scanDir(repo,dir,k,sub=""){
-  const files=await listDir(repo,dir);
-  const direct=files.filter(x=>x.type==="file"&&/\.(png|jpe?g|gif|webp|svg)$/i.test(x.name));
-  const dirs=files.filter(x=>x.type==="dir");
-  if(direct.length){
-    direct.sort((a,b)=>a.name.localeCompare(b.name,"ar",{numeric:true}));
-    if(CONFIG.reverse)direct.reverse();
-    if(sub){
-      works[k]=(works[k]&&!Array.isArray(works[k]))?works[k]:{};
-      works[k][sub]=works[k][sub]||[];
-      const have=new Set(works[k][sub].map(w=>{try{return decodeURIComponent(w.image||"")}catch(e){return w.image||""}}));
-      direct.forEach(f=>{
-        const path=dir+"/"+f.name;
-        if(have.has(path))return;
-        works[k][sub].push({t:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),d:"",sub,image:dir+"/"+encodeURIComponent(f.name)});
-      });
-    }else{
-      works[k]=Array.isArray(works[k])?works[k]:[];
-      const have=new Set(works[k].map(w=>{try{return decodeURIComponent(w.image||"")}catch(e){return w.image||""}}));
-      direct.forEach(f=>{
-        const path=dir+"/"+f.name;
-        if(have.has(path))return;
-        works[k].push({t:f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," "),d:"",sub:"",image:dir+"/"+encodeURIComponent(f.name)});
-      });
-    }
-  }
-  for(const d of dirs){
-    await scanDir(repo,dir+"/"+d.name,k,sub?sub+" / "+d.name:d.name);
-  }
-}
-async function listDir(repo,dir){
-  const ck="gh_"+repo+"_"+dir;let c=null;try{c=JSON.parse(localStorage.getItem(ck)||"null")}catch(e){}
-  if(c&&Date.now()-c.t<600000)return c.f;
-  try{const r=await fetch(`https://api.github.com/repos/${repo}/contents/${dir}`);if(r.status===404)return[];if(!r.ok)throw 0;const j=await r.json();
-    const f=Array.isArray(j)?j.map(x=>({name:x.name,type:x.type})):[];
-    try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),f}))}catch(e){}return f;}catch(e){return c?c.f:[];}
-}
-async function autoLoad(){
-  const repo=repoInfo();
-  if(CONFIG.auto&&repo){
-    await Promise.all(Object.keys(CONFIG.names).map(async k=>scanDir(repo,"images/"+k,k,"")));
-  }
-  autoDone=true;rebuild();renderStats();render();if(CONFIG.views)loadViews();
-}
 renderMags();
 render();
-if(CONFIG.views)loadViews();else document.head.insertAdjacentHTML('beforeend','<style>.eye,.tv{display:none!important}</style>');
-autoLoad();
-const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});
-document.querySelectorAll(".rv").forEach(el=>io.observe(el));
-addEventListener("scroll",()=>{$("#up").style.display=scrollY>500?"block":"none"});
+
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!img || img.tagName !== "IMG" || !img.closest(".fcard .cov")) return;
+  const cov = img.closest(".cov");
+  const k = img.closest(".fcard")?.dataset.k || "";
+  const ic = CONFIG.icons[k] || {};
+  const rose = ic.rose || "🌸";
+  const mark = (typeof ic === "string") ? ic : (ic.mark || "✨");
+  cov.innerHTML = `<span class="rose-badge" aria-hidden="true"><span class="top-mark">${mark}</span>${rose}</span>`;
+}, true);
 </script>
 </body>
 </html>

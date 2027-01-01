@@ -80,15 +80,32 @@
 }
 
 /* لمعة عابرة للأزرار والبطاقات */
-.btn, .fcard .cov{position:relative;overflow:hidden}
-.btn::after, .fcard .cov::after{
-  content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
-  background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent);
-  transform:skewX(-20deg);
-  transition:.65s ease;
-  pointer-events:none;
+.fcard .rose-badge{
+  position:relative;
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  width:112px;height:112px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(212,175,55,.24), rgba(20,20,25,.95));
+  border:1px solid rgba(212,175,55,.5);
+  box-shadow:0 8px 24px rgba(0,0,0,.45), 0 0 18px rgba(212,175,55,.18);
+  font-size:3.2rem;
+  line-height:1;
+  direction:ltr;
+  unicode-bidi:isolate;
 }
-.btn:hover::after, .fcard:hover .cov::after{left:140%}
+.fcard .rose-badge .top-mark{
+  position:static;
+  font-size:1.65rem;
+  line-height:1;
+  margin-bottom:-8px;
+  z-index:2;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,.65));
+}
+
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
@@ -192,7 +209,7 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 .fcard .stack::before,.fcard .stack::after{content:"";position:absolute;inset:0;border-radius:22px;border:1px solid var(--line)}
 .fcard .stack::before{background:#1b1916;transform:rotate(-6deg)}
 .fcard .stack::after{background:var(--card);transform:rotate(4deg)}
-.fcard .cov{position:absolute;inset:0;z-index:1;border-radius:22px;border:1px solid rgba(212,175,55,.35);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:4.5rem;box-shadow:var(--shadow);background:linear-gradient(135deg,#1d1b18,#101014)}
+.fcard .cov{position:absolute;inset:0;z-index:1;border-radius:22px;border:1px solid rgba(212,175,55,.35);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:4.5rem;box-shadow:var(--shadow);background:linear-gradient(135deg,#1d1b18,#101014);padding:16px}
 .fcard .cov img{width:100%;height:100%;object-fit:cover}
 .fcard .ftab{position:absolute;top:-14px;right:16px;z-index:2;background:linear-gradient(90deg,var(--a),var(--b));color:#111;padding:1px 16px;border-radius:12px 12px 0 0;font-size:.85rem;font-weight:800}
 .fcard h3{margin:18px 0 0;font-size:1.25rem;font-family:'Reem Kufi','Cairo',sans-serif}
@@ -310,7 +327,13 @@ const CONFIG={
   },
   burstIcons:["✨","🌸","🤍","⭐","✿","🥀"], // الوردات واللمعات المتناثرة عند الضغط
   names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",moods:"المزاجات",stamps:"الأختام"},
-  icons:{medals:"🏅",titles:"👑",layouts:"🎨",moods:"😊",stamps:"🔖"},
+  icons:{
+    medals:{rose:"🌸",mark:"🏅"},
+    titles:{rose:"🌸",mark:"👑"},
+    layouts:{rose:"🌸",mark:"🎨"},
+    moods:{rose:"🌸",mark:"😊"},
+    stamps:{rose:"🌸",mark:"🔖"}
+  },
   covers:{
     medals:"images/cover-medals.png",
     titles:"images/cover-titles.png",
@@ -429,24 +452,27 @@ function paint(){paintMags();
   if($("#lb").classList.contains("on")&&list[idx])$("#lv").textContent="👁 "+(list[idx].v??"…")+" مشاهدة";
 }
 async function call(mode,w){try{const r=await fetch(API+mode+"/"+w.key);const d=await r.json();const n=parseInt(d.value,10);return isNaN(n)?0:n}catch(e){return null}}
-async function loadViews(){const fs=Object.keys(works).filter(k=>works[k].length).map(fobj);await Promise.all([...mags,...fs].map(async w=>{const n=await call("get",w);if(n!==null)w.v=n;}));paint();}
+async function loadViews(){const fs=Object.keys(works).filter(k=>sectionItems(k).length).map(fobj);await Promise.all([...mags,...fs].map(async w=>{const n=await call("get",w);if(n!==null)w.v=n;}));paint();}
 async function addView(w){let seen=false;try{seen=sessionStorage.getItem(w.key)}catch(e){}
   if(seen)return;try{sessionStorage.setItem(w.key,"1")}catch(e){}
   const n=await call("hit",w);if(n!==null){w.v=n;paint();}}
-const thumb=w=>w.image?`<img src="${w.image}" alt="${w.t}" loading="lazy">`:w.e||"✨";
+const thumb=w=>w.image?`<img src="${w.image}" alt="${w.t}" loading="lazy" data-card-fallback="1">`:w.e||"✨";
 const bg=w=>w.c?`style="background:linear-gradient(135deg,${w.c[0]},${w.c[1]})"`:"";
 function render(){
-  const base=Object.keys(works).filter(k=>works[k]&&works[k].length);
-  const extra=["moods","stamps"].filter(k=>!base.includes(k));
-  const ks=[...base,...extra];
+  const base=Object.keys(works).filter(k=>sectionItems(k).length);
+  const configured=Object.keys(CONFIG.names||{});
+  const ks=[...new Set([...base,...configured])];
   $("#folders").innerHTML=ks.map(k=>{
     const items=sectionItems(k);
     const hasCustomCover=Boolean(CONFIG.covers[k]);
     const itemImg=(items.find(w=>w.image)||{}).image;
     const cv=hasCustomCover?CONFIG.covers[k]:itemImg;
     const n=CONFIG.names[k]||k;
-    const icon=CONFIG.icons[k]||"📁";
-    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${icon}'}))">`:`<span>${icon}</span>`}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
+    const ic=CONFIG.icons[k];
+    const rose=(ic&&ic.rose)||"🌸";
+    const mark=(ic&&ic.mark)||(typeof ic==="string"?ic:"✨");
+    const badgeHtml=`<span class="rose-badge" aria-hidden="true"><span class="top-mark">${mark}</span>${rose}</span>`;
+    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" data-cover-fallback="1">`:badgeHtml}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
   }).join("");
   if(!ks.length&&autoDone)$("#works").style.display="none";
   paint();
@@ -466,7 +492,7 @@ function openFolder(k,sub=""){
   cur=k;curSub=sub;
   const secAll=all.filter(w=>w.k===k);
   const subs=[...new Set(secAll.map(w=>w.sub).filter(Boolean))];
-  $("#ft").textContent=(CONFIG.icons[k]||"📁")+" "+(CONFIG.names[k]||k);
+  const _ic=CONFIG.icons[k];const _lbl=_ic?(typeof _ic==="string"?_ic:(_ic.rose+(_ic.mark||""))):"📁";$("#ft").textContent=_lbl+" "+(CONFIG.names[k]||k);
   const bar=$("#fsubs");
   if(subs.length){
     bar.style.display="flex";
@@ -552,6 +578,28 @@ async function autoLoad(){
 }
 renderMags();
 render();
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!img || img.tagName !== "IMG") return;
+  const cov = img.closest(".fcard .cov");
+  if (cov) {
+    const k = img.closest(".fcard")?.dataset.k || "";
+    const ic = CONFIG.icons[k] || {};
+    const rose = ic.rose || "🌸";
+    const mark = (typeof ic === "string") ? ic : (ic.mark || "✨");
+    cov.innerHTML = `<span class="rose-badge" aria-hidden="true"><span class="top-mark">${mark}</span>${rose}</span>`;
+    return;
+  }
+  const cardThumb = img.closest(".card .thumb, #lb .thumb");
+  if (cardThumb) {
+    cardThumb.classList.remove("im");
+    const k = cur || "medals";
+    const ic = CONFIG.icons[k] || {};
+    const mark = (typeof ic === "string") ? ic : (ic.mark || "✨");
+    cardThumb.innerHTML = `<span class="rose-badge" aria-hidden="true"><span class="top-mark">${mark}</span>${ic.rose || "🌸"}</span>`;
+  }
+}, true);
+
 if(CONFIG.views)loadViews();else document.head.insertAdjacentHTML('beforeend','<style>.eye,.tv{display:none!important}</style>');
 autoLoad();
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});

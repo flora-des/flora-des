@@ -83,34 +83,29 @@
 .fcard .rose-badge{
   position:relative;
   display:inline-flex;
+  flex-direction:column;
   align-items:center;
   justify-content:center;
-  width:84px;height:84px;
+  flex-shrink:0;
+  width:112px;height:112px;
   border-radius:50%;
-  background:radial-gradient(circle at 30% 30%, rgba(212,175,55,.22), rgba(20,20,25,.92));
-  border:1px solid rgba(212,175,55,.45);
+  background:radial-gradient(circle at 30% 30%, rgba(212,175,55,.24), rgba(20,20,25,.95));
+  border:1px solid rgba(212,175,55,.5);
   box-shadow:0 8px 24px rgba(0,0,0,.45), 0 0 18px rgba(212,175,55,.18);
-  font-size:2.9rem;
+  font-size:3.2rem;
   line-height:1;
+  direction:ltr;
+  unicode-bidi:isolate;
 }
 .fcard .rose-badge .top-mark{
-  position:absolute;
-  top:-12px;
-  left:50%;
-  transform:translateX(-50%) rotate(-6deg);
-  font-size:1.55rem;
+  position:static;
+  font-size:1.65rem;
   line-height:1;
+  margin-bottom:-8px;
+  z-index:2;
   filter:drop-shadow(0 3px 6px rgba(0,0,0,.65));
 }
-.fcard .cov{position:relative;overflow:hidden}
-.btn::after, .fcard .cov::after{
-  content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;
-  background:linear-gradient(120deg,transparent,rgba(255,255,255,.35),transparent);
-  transform:skewX(-20deg);
-  transition:.65s ease;
-  pointer-events:none;
-}
-.btn:hover::after, .fcard:hover .cov::after{left:140%}
+
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(76px + env(safe-area-inset-top,0px))}
@@ -214,7 +209,7 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
 .fcard .stack::before,.fcard .stack::after{content:"";position:absolute;inset:0;border-radius:22px;border:1px solid var(--line)}
 .fcard .stack::before{background:#1b1916;transform:rotate(-6deg)}
 .fcard .stack::after{background:var(--card);transform:rotate(4deg)}
-.fcard .cov{position:absolute;inset:0;z-index:1;border-radius:22px;border:1px solid rgba(212,175,55,.35);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:4.5rem;box-shadow:var(--shadow);background:linear-gradient(135deg,#1d1b18,#101014)}
+.fcard .cov{position:absolute;inset:0;z-index:1;border-radius:22px;border:1px solid rgba(212,175,55,.35);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:4.5rem;box-shadow:var(--shadow);background:linear-gradient(135deg,#1d1b18,#101014);padding:16px}
 .fcard .cov img{width:100%;height:100%;object-fit:cover}
 .fcard .ftab{position:absolute;top:-14px;right:16px;z-index:2;background:linear-gradient(90deg,var(--a),var(--b));color:#111;padding:1px 16px;border-radius:12px 12px 0 0;font-size:.85rem;font-weight:800}
 .fcard h3{margin:18px 0 0;font-size:1.25rem;font-family:'Reem Kufi','Cairo',sans-serif}
@@ -385,7 +380,7 @@ function burstPetals(x,y){
   }
 }
 document.addEventListener("pointerdown",e=>{
-  const target=e.target.closest(".fcard, .card");
+  const target=e.target.closest("button, a, .fcard, .card, .mcard, .logo");
   if(!target)return;
   burstPetals(e.clientX,e.clientY);
 });
@@ -477,7 +472,7 @@ function render(){
     const rose=(ic&&ic.rose)||"🌸";
     const mark=(ic&&ic.mark)||(typeof ic==="string"?ic:"✨");
     const badgeHtml=`<span class="rose-badge" aria-hidden="true"><span class="top-mark">${mark}</span>${rose}</span>`;
-    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" onerror="this.outerHTML=${JSON.stringify(badgeHtml)}">`:badgeHtml}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
+    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" onerror="var d=document.createElement('div');d.innerHTML=${JSON.stringify(badgeHtml)};this.replaceWith(d.firstElementChild)">`:badgeHtml}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
   }).join("");
   if(!ks.length&&autoDone)$("#works").style.display="none";
   paint();

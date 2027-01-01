@@ -310,9 +310,7 @@ const CONFIG={
   covers:{
     medals:"images/cover-medals.png",
     titles:"images/cover-titles.png",
-    layouts:"images/cover-layouts.png",
-    moods:"images/cover-moods.png",
-    stamps:"images/cover-stamps.png"
+    layouts:"images/cover-layouts.png"
   },
   auto:true,
   repo:"",
@@ -365,7 +363,7 @@ let all=[];let autoDone=false;let IO2;
 const F={};const fobj=k=>F[k]||(F[k]={key:`${CONFIG.ns}_folder_${k}`});
 function hash(s){let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)}
 const slug=w=>{const b=(w.id||(w.image?decodeURIComponent(w.image.split("/").pop()).replace(/\.[^.]+$/,""):"")).toLowerCase().replace(/[^a-z0-9_-]/g,"");return b||("h"+hash(w.image||w.t||""))};
-function rebuild(){all=Object.keys(works).flatMap(k=>works[k].map(w=>{w.k=k;w.key=`${CONFIG.ns}_${k}_${slug(w)}`;return w;}));}
+function rebuild(){if(typeof works==="undefined"||!works)window.works={};all=Object.keys(works).flatMap(k=>(works[k]||[]).map(w=>{w.k=k;w.key=`${CONFIG.ns}_${k}_${slug(w)}`;return w;}));}
 rebuild();
 const mags=(typeof magazines!=="undefined"?magazines:[]);
 mags.forEach((m,i)=>{m.key=`${CONFIG.ns}_mag_${(m.id||"m"+i).toLowerCase().replace(/[^a-z0-9_-]/g,"")}`;});
@@ -415,9 +413,18 @@ async function addView(w){let seen=false;try{seen=sessionStorage.getItem(w.key)}
 const thumb=w=>w.image?`<img src="${w.image}" alt="${w.t}" loading="lazy">`:w.e||"✨";
 const bg=w=>w.c?`style="background:linear-gradient(135deg,${w.c[0]},${w.c[1]})"`:"";
 function render(){
-  const ks=Object.keys(works).filter(k=>works[k].length);
-  $("#folders").innerHTML=ks.map(k=>{const items=works[k];const cv=CONFIG.covers[k]||(items.find(w=>w.image)||{}).image;const n=CONFIG.names[k]||k;
-    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy">`:(CONFIG.icons[k]||"📁")}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;}).join("");
+  const base=Object.keys(works).filter(k=>works[k]&&works[k].length);
+  const extra=["moods","stamps"].filter(k=>!base.includes(k));
+  const ks=[...base,...extra];
+  $("#folders").innerHTML=ks.map(k=>{
+    const items=works[k]||[];
+    const hasCustomCover=Boolean(CONFIG.covers[k]);
+    const itemImg=(items.find(w=>w.image)||{}).image;
+    const cv=hasCustomCover?CONFIG.covers[k]:itemImg;
+    const n=CONFIG.names[k]||k;
+    const icon=CONFIG.icons[k]||"📁";
+    return `<button class="fcard" data-k="${k}" aria-label="${n}"><div class="stack"><span class="ftab">${n}</span><div class="cov">${cv?`<img src="${cv}" alt="${n}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${icon}'}))">`:`<span>${icon}</span>`}</div></div><h3>${n}</h3><small>${items.length} تصميم · <span class="fvc"></span></small></button>`;
+  }).join("");
   if(!ks.length&&autoDone)$("#works").style.display="none";
   paint();
 }
@@ -445,7 +452,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#fd").classList.contains("on")&&!$("#lb").classList.contains("on")&&!$("#rd").classList.contains("on"))closeFolder();});
 document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("on"))return;
   if(e.key==="Escape")close();if(e.key==="ArrowRight")open(idx-1);if(e.key==="ArrowLeft")open(idx+1);});
-function renderStats(){$("#stats").innerHTML=[[all.length,"عمل منجز"],...Object.keys(works).map(k=>[works[k].length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");}
+function renderStats(){const ks=[...new Set([...Object.keys(works||{}),"moods","stamps"])];$("#stats").innerHTML=[[all.length,"عمل منجز"],...ks.map(k=>[(works[k]||[]).length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");}
 renderStats();
 $("#socials").innerHTML=CONFIG.social.map(([n,u])=>`<a href="${u}">${n}</a>`).join("");
 $("#cta-link").href=CONFIG.contact;

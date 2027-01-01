@@ -254,6 +254,14 @@ footer a{color:var(--a);text-decoration:none;font-weight:600;margin:0 10px}
   margin-top: auto;
 }
 
+
+.subcard{position:relative;width:230px;max-width:100%;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:14px;cursor:pointer;font:inherit;color:inherit;text-align:center;transition:.3s;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.subcard:hover{transform:translateY(-5px);border-color:var(--a);box-shadow:var(--shadow)}
+.subcard .subcov{height:150px;border-radius:14px;overflow:hidden;background:linear-gradient(135deg,#1d1b18,#101014);border:1px solid rgba(212,175,55,.3);display:flex;align-items:center;justify-content:center;font-size:2.6rem}
+.subcard .subcov img{width:100%;height:100%;object-fit:cover;display:block}
+.subcard h3{margin:12px 0 2px;font-size:1.05rem;font-family:'Reem Kufi','Cairo',sans-serif}
+.subcard small{display:block;color:var(--muted);font-size:.85rem}
+
 </style>
 </head>
 <body>
@@ -512,6 +520,17 @@ function render(){
   paint();
 }
 let curSub="";
+function renderSubfolderCards(secAll, subs){
+  list=[];
+  $("#fc").textContent=subs.length+" مجلد";
+  $("#fg").innerHTML=subs.map(s=>{
+    const items=secAll.filter(w=>w.sub===s);
+    const firstImg=(items.find(w=>w.image)||{}).image||"";
+    const firstEmoji=(items.find(w=>w.e)||{}).e||"📁";
+    return `<button class="subcard" data-sub="${s}" aria-label="${s}"><div class="subcov">${firstImg?`<img src="${firstImg}" alt="${s}" loading="lazy">`:firstEmoji}</div><h3>${s}</h3><small>${items.length} تصميم · اضغطي للفتح</small></button>`;
+  }).join("");
+  $("#fg").scrollTop=0;
+}
 function paintFolderGrid(items){
   list=items;
   $("#fc").textContent=list.length+" تصميم";
@@ -526,11 +545,12 @@ function openFolder(k,sub=""){
   cur=k;curSub=sub;
   const secAll=all.filter(w=>w.k===k);
   const subs=[...new Set(secAll.map(w=>w.sub).filter(Boolean))];
-  const _ic=CONFIG.icons[k];const _lbl=_ic?(typeof _ic==="string"?_ic:(_ic.rose+(_ic.mark||""))):"📁";$("#ft").textContent=_lbl+" "+(CONFIG.names[k]||k);
+  const _ic=CONFIG.icons[k];const _lbl=_ic?(typeof _ic==="string"?_ic:(_ic.rose+(_ic.mark||""))):"📁";
+  $("#ft").textContent=_lbl+" "+(CONFIG.names[k]||k)+(sub?" / "+sub:"");
   const bar=$("#fsubs");
   if(subs.length){
     bar.style.display="flex";
-    bar.innerHTML=`<button class="${!sub?"on":""}" data-sub="">الكل (${secAll.length})</button>`+subs.map(s=>{
+    bar.innerHTML=(sub?`<button data-sub="">← كل المجلدات</button>`:"")+`<button class="${!sub?"on":""}" data-sub="">الكل (${subs.length} مجلد)</button>`+subs.map(s=>{
       const cnt=secAll.filter(w=>w.sub===s).length;
       return `<button class="${sub===s?"on":""}" data-sub="${s}">${s} (${cnt})</button>`;
     }).join("");
@@ -538,9 +558,13 @@ function openFolder(k,sub=""){
     bar.style.display="none";
     bar.innerHTML="";
   }
-  const filtered=sub?secAll.filter(w=>w.sub===sub):secAll;
   $("#fd").classList.add("on");document.body.style.overflow="hidden";
-  paintFolderGrid(filtered);
+  if(!sub && subs.length){
+    renderSubfolderCards(secAll, subs);
+  }else{
+    const filtered=sub?secAll.filter(w=>w.sub===sub):secAll;
+    paintFolderGrid(filtered);
+  }
   if(CONFIG.views)addView(fobj(k));
 }
 function closeFolder(){$("#fd").classList.remove("on");document.body.style.overflow="";}
@@ -552,6 +576,7 @@ function open(i){idx=(i+list.length)%list.length;const w=list[idx];
   $("#lb").classList.add("on");if(CONFIG.views){paint();addView(w);}}
 const close=()=>$("#lb").classList.remove("on");
 document.addEventListener("click",e=>{
+  const sc=e.target.closest(".subcard");if(sc){openFolder(cur,sc.dataset.sub||"");return}
   const f=e.target.closest(".fcard");if(f){openFolder(f.dataset.k,"");return}
   const sb=e.target.closest("#fsubs button");if(sb){openFolder(cur,sb.dataset.sub||"");return}
   if(e.target.id==="fx")closeFolder();

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -581,10 +580,51 @@ async function listDir(repo,dir){
     const f=Array.isArray(j)?j.map(x=>({name:x.name,type:x.type})):[];
     try{localStorage.setItem(ck,JSON.stringify({t:Date.now(),f}))}catch(e){}return f;}catch(e){return c?c.f:[];}
 }
+async function autoLoadTopics(repo){
+  const dirs = (await listDir(repo, "images/topics")).filter(x => x.type === "dir");
+  const existingIds = new Set(designTopicsList.map(d => d.id));
+  let added = false;
+  for (const d of dirs){
+    const id = "auto-" + d.name.toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    if (existingIds.has(id)) continue;
+    const dirPath = "images/topics/" + d.name;
+    const files = (await listDir(repo, dirPath))
+      .filter(x => x.type === "file" && /\.(png|jpe?g|gif|webp|svg)$/i.test(x.name))
+      .sort((a,b) => a.name.localeCompare(b.name, "ar", { numeric: true }));
+    if (!files.length) continue;
+    let meta = {};
+    try {
+      const r = await fetch(`https://raw.githubusercontent.com/${repo}/HEAD/${dirPath}/meta.json`);
+      if (r.ok) meta = await r.json();
+    } catch(e){}
+    const pages = files.map((f, i) => ({
+      t: meta.title || `صفحة ${i + 1}`,
+      image: `${dirPath}/${encodeURIComponent(f.name)}`
+    }));
+    designTopicsList.push({
+      id,
+      t: meta.t || d.name.replace(/[-_]+/g, " "),
+      d: meta.d || "",
+      source: meta.source || "",
+      sourceUrl: meta.sourceUrl || "",
+      linkText: meta.linkText || "مشاهدة الموضوع الأصلي ↗",
+      unit: meta.unit || "معاينة",
+      pages,
+      key: `${CONFIG.ns}_dt_${id.replace(/[^a-z0-9_-]/g, "")}`
+    });
+    existingIds.add(id);
+    added = true;
+  }
+  if (added || dirs.length){
+    renderDesignTopics();
+    if (CONFIG.views) loadViews();
+  }
+}
 async function autoLoad(){
   const repo=repoInfo();
   if(CONFIG.auto&&repo){
     await Promise.all(Object.keys(CONFIG.names).map(async k=>scanDir(repo,"images/"+k,k,"")));
+    await autoLoadTopics(repo);
   }
   autoDone=true;rebuild();renderStats();render();if(CONFIG.views)loadViews();
 }

@@ -1,3 +1,5 @@
+
+100‎%‎
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -367,22 +369,24 @@ const CONFIG={
     cardDark:"#141419"
   },
   burstIcons:["✨","🌸","🤍","⭐","✿","🥀"], // الوردات واللمعات المتناثرة عند الضغط
-  names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",moods:"المزاجات",stamps:"الأختام",group_colors:"ألوان المجموعات"},
+  names:{medals:"الأوسمة",titles:"الألقاب",layouts:"التنسيقات",avatars:"الرمزيات",moods:"المزاجات",stamps:"الأختام",group_colors:"ألوان المجموعات"},
   icons:{
     medals:{rose:"🌸",mark:"🏅"},
     titles:{rose:"🌸",mark:"👑"},
     layouts:{rose:"🌸",mark:"🎨"},
+    avatars:{rose:"🌸",mark:"🖼️"},
     moods:{rose:"🌸",mark:"😊"},
     stamps:{rose:"🌸",mark:"🔖"},
     group_colors:{rose:"🌸",mark:"🎭"}
   },
   covers:{
-    medals:"images/cover-medals.png",
-    titles:"images/cover-titles.png",
-    layouts:"images/cover-layouts.png",
-    moods:"images/cover-moods.png",
-    stamps:"images/cover-stamps.png",
-    group_colors:"images/cover-group-colors.png"
+    medals:"images/cover-medals.gif",
+    titles:"images/cover-titles.gif",
+    layouts:"images/cover-layouts.gif",
+    avatars:"images/cover-avatars.gif",
+    moods:"images/cover-moods.gif",
+    stamps:"images/cover-stamps.gif",
+    group_colors:"images/cover-group-colors.gif"
   },
   auto:true,
   repo:"",
@@ -592,7 +596,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#fd").classList.contains("on")&&!$("#lb").classList.contains("on")&&!$("#rd").classList.contains("on"))closeFolder();});
 document.addEventListener("keydown",e=>{if(!$("#lb").classList.contains("on"))return;
   if(e.key==="Escape")close();if(e.key==="ArrowRight")open(idx-1);if(e.key==="ArrowLeft")open(idx+1);});
-function renderStats(){const ks=[...new Set([...Object.keys(works||{}),"moods","stamps"])];$("#stats").innerHTML=[[all.length,"عمل منجز"],...ks.map(k=>[sectionItems(k).length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");}
+function renderStats(){const ks=[...new Set([...Object.keys(works||{}),"avatars","moods","stamps"])];$("#stats").innerHTML=[[all.length,"عمل منجز"],...ks.map(k=>[sectionItems(k).length,CONFIG.names[k]||k])].map(([n,l])=>`<div class="stat"><b class="grad">${n}</b>${l}</div>`).join("");}
 renderStats();
 $("#socials").innerHTML=CONFIG.social.map(([n,u])=>`<a href="${u}">${n}</a>`).join("");
 $("#cta-link").href=CONFIG.contact;
